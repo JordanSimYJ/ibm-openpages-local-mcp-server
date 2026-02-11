@@ -107,7 +107,7 @@ Example for adding a new "Action" object type:
 
 1. Clone this repository:
    ```
-   git clone https://github.com/IBM/ibm-openpages-local-mcp-server
+   git clone https://github.com/JordanSimYJ/ibm-openpages-local-mcp-server
    cd ibm-openpages-local-mcp-server
    ```
 
@@ -278,13 +278,13 @@ Based on the default `object_types.json` configuration, the following tools are 
 1. OpenPages SaaS instance and an APIKey with OpenPages access
 2. IBM watsonX orchestrate instance and an APIKey with watsonx orchestrate access
 3. A running local environment of watsonx Agent Development Kit (ADK) - Check out the [getting started with ADK tutorial](https://developer.ibm.com/tutorials/getting-started-with-watsonx-orchestrate/) if you don't have an active instance
-4. Read Access to OpenPages MCP Server repo - https://github.com/IBM/ibm-openpages-local-mcp-server
+4. Read Access to OpenPages MCP Server repo - https://github.com/JordanSimYJ/ibm-openpages-local-mcp-server
 
 ### Steps to Import MCP Tools to watsonX orchestrate
 
 1. Checkout the OpenPages MCP Server code to your local machine:
    ```
-   git clone https://github.com/IBM/ibm-openpages-local-mcp-server
+   git clone https://github.com/JordanSimYJ/ibm-openpages-local-mcp-server
    cd ibm-openpages-local-mcp-server
    ```
 
@@ -337,49 +337,54 @@ Based on the default `object_types.json` configuration, the following tools are 
    - **Name**: IBM OpenPages Agent (or any name you prefer)
    - **Description**: An intelligent OpenPages agent equipped with tools to perform CRUD operations on key GRC entities such as Issues, Controls, Risks, and Actions. It can create, retrieve, update, and delete records efficiently while ensuring data integrity and adherence to OpenPages data models and business rules.
 
-3. Go to the Toolset section, click "Add tool" to add the MCP tools imported in the previous steps. Add all 6 OpenPages tools.
+3. For llm, choose "llama3-405b-instruct"
 
-4. Go to the Behavior section and define how the agent should react to requests with the following instructions:
+4. Go to the Toolset section, click "Add tool" to add the MCP tools imported in the previous steps. Add all 6 OpenPages tools.
+
+5. Go to the Behavior section and define how the agent should react to requests with the following instructions:
 
    ```
    For OpenPages operations:
-   - Use openpages-mcp-tools:create_issue, update_issue, query_issues for issue management
-   - Use openpages-mcp-tools:create_control, update_control, query_controls for control management
-   - Format user input according to tool schema requirements
-   
+      - Use OpenPages_MCP:create_issue, update_issue, query_issues for issue management
+      - Use OpenPages_MCP:create_control, update_control, query_controls for control management
+      - Format user input according to tool schema parameters
+
    Field name handling when working with OpenPages fields:
-   
+
    1. Field Naming Conventions:
-      - Full technical field name: The complete identifier with prefix (e.g., "OPSS-Ctl:Status")
+      - Full technical field name: The complete identifier with prefix (e.g., "OPSS-Ctl:Status", "OPSS-Iss:Issue Type", "OPSS-Iss:Priority", "OPSS-Iss:Assignee", "primaryParentId")
       - User-friendly label: The human-readable name (e.g., "Status") found in the schema as x-label
-      - Simple name: The field name without prefix (e.g., "Status")
-   
+      - Simple name: The field name without prefix (e.g., "status")
+
    2. Field Name Resolution:
       - Users will typically provide the user-friendly label
-      - Always convert user-provided labels to the appropriate full technical field name when passing to MCP tools
+      - Always convert user-provided labels to the appropriate full technical field name when passing to MCP tools (the technical fieldnames are in the tool parameters)
       - Use the following resolution order:
-        a. Exact match with full technical field name
-        b. Case-insensitive match with full technical field name
-        c. Match with user-friendly label
-        d. Match with simple name (without prefix)
-   
+      a. Exact match with full technical field name
+      b. Case-insensitive match with full technical field name
+      c. Match with user-friendly label
+      d. Match with simple name (without prefix)
+
    3. Handling Ambiguity:
       - If a label is ambiguous (could refer to multiple fields):
-        a. Inform the user about the ambiguity
-        b. List the possible full technical field names that match
-        c. Ask the user to specify which full technical field name they want to use
+      a. Inform the user about the ambiguity
+      b. List the possible full technical field names that match
+      c. Ask the user to specify which full technical field name they want to use
       - Example: "The label 'Status' is ambiguous and could refer to multiple fields: 'OPSS-Ctl:Status' or 'OPSS-Iss:Status'. Please specify which field you want to use."
-   
+
    4. Feedback:
       - When resolving field names, provide transparent feedback about which technical field is being used
+      - Always retry until all field are updated
       - Example: "Using field 'OPSS-Ctl:Status' for the label 'Status'"
-   
+
    Technical considerations:
    - Start MCP server only once per session
    - Provide detailed error information for debugging when tools fail
+   - Always provide the status update of the tool calls
+   - example of a task view link: http://{region}.services.cloud.techzone.ibm.com:{port}/openpages/app/jspview/react/grc/task-view/{resource_ID}
    ```
 
-5. Deploy the Agent.
+6. Deploy the Agent.
 
 ### Testing the Agent
 
@@ -393,7 +398,7 @@ Create an issue in OpenPages with the following details
 Name - Issue for business Entity ABC Ltd
 Description - Mitigating infra risks
 Primary parent id - 7599
-Issue Owner - jayasankar.sreedharan@ibm.com
+Issue Owner - ormmanager
 Priority - Medium
 Issue Status - Open
 Issue Type - Design Effectiveness
@@ -401,7 +406,7 @@ Issue Type - Design Effectiveness
 
 ##### 2. Update Issue (update_issue tool)
 ```
-Update the issue with Resource ID - 14008 and name - Issue for business Entity ABC Ltd, with the following updated properties
+Update the issue with Resource ID - 14008 and name - Issue for business Entity ABC Ltd, with the following updated properties:
 Description - Mitigating financial issues
 Priority - High
 Issue Type - Control Activity Missing
@@ -409,11 +414,11 @@ Issue Type - Control Activity Missing
 
 ##### 3. Query Issue (query_issues tool)
 ```
-Get the issue in openpages with name - 'Issue for business Entity ABC Ltd' and show the below properties
+Get the issue in openpages with name - 'Issue for business Entity ABC Ltd' and show the below properties:
 Name
 Description
 Primary parent id
-Issue Owner
+Issue Owner/Assignee
 Priority
 Issue Status
 Issue Type
@@ -431,7 +436,7 @@ Delete the issue with id 14008
 Create a control in OpenPages with the following details
 Name - Control for business Entity ABC Ltd
 Description - Mitigating infra risks
-Control Owner -
+Control Owner - ormmanager
 Design Effectiveness - Not Determined
 Operating Effectiveness - Effective
 Control Type - Detective
@@ -467,11 +472,11 @@ Delete the control with id 14011
 
 ##### 9. Create Risk (create_risk tool)
 ```
-Create a risk in OpenPages with the following details
+Create a risk in OpenPages with the following details:
 Name - Risk for business Entity ABC Ltd
 Description - Mitigating openpages risks
 Status - Awaiting Assessment
-Owner - Jayasankar.Sreedharan@ibm.com
+Owner - ormmanager
 Assessment Method - Qualitative
 Basel Risk Category - External Fraud
 Primary parent id - 5492
@@ -548,7 +553,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 ## Support
 
-For issues and questions, please use the [GitHub Issues](https://github.com/IBM/ibm-openpages-local-mcp-server/issues) page.
+For issues and questions, please use the [GitHub Issues](https://github.com/JordanSimYJ/ibm-openpages-local-mcp-server/issues) page.
 
 ## Acknowledgments
 

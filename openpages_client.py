@@ -276,7 +276,7 @@ class OpenPagesClient:
             "honor_primary": False
         }
         
-        logger.info(f"OpenPages API Query Request: {self.base_url}/opgrc/api/v2/query")
+        logger.info(f"OpenPages API Query Request: {self.base_url}/query")
         logger.info(f"Request Body: {request_body}")
         
         # Use SSL verification setting from config
@@ -286,7 +286,7 @@ class OpenPagesClient:
         async with httpx.AsyncClient(verify=self.settings.SSL_VERIFY) as client:
             try:
                 response = await client.post(
-                    f"{self.base_url}/opgrc/api/v2/query",
+                    f"{self.base_url}/query",
                     headers=self.headers,
                     json=request_body,
                     timeout=30.0
@@ -330,7 +330,7 @@ class OpenPagesClient:
         # Ensure authentication is initialized
         await self.initialize_auth()
         
-        url = f"{self.base_url}/opgrc/api/v2/contents/{resource_id}"
+        url = f"{self.base_url}/contents/{resource_id}"
         logger.info(f"OpenPages API Get Content Request: {url}")
         
         # Use SSL verification setting from config
@@ -381,7 +381,7 @@ class OpenPagesClient:
         # Ensure authentication is initialized
         await self.initialize_auth()
         
-        url = f"{self.base_url}/opgrc/api/v2/contents"
+        url = f"{self.base_url}/contents"
         logger.info(f"OpenPages API Create Content Request: {url}")
         logger.info(f"Request Body: {content_data}")
         
@@ -435,7 +435,7 @@ class OpenPagesClient:
         # Ensure authentication is initialized
         await self.initialize_auth()
         
-        url = f"{self.base_url}/opgrc/api/v2/contents/{resource_id}"
+        url = f"{self.base_url}/contents/{resource_id}"
         logger.info(f"OpenPages API Update Content Request: {url}")
         logger.info(f"Request Body: {content_data}")
         
@@ -522,7 +522,7 @@ class OpenPagesClient:
         # Ensure authentication is initialized
         await self.initialize_auth()
         
-        url = f"{self.base_url}/opgrc/api/v2/types/{type_name}"
+        url = f"{self.base_url}/types/{type_name}"
         logger.info(f"OpenPages API Get Type Definition Request: {url}")
         
         # Use SSL verification setting from config
@@ -573,7 +573,7 @@ class OpenPagesClient:
         # Ensure authentication is initialized
         await self.initialize_auth()
         
-        url = f"{self.base_url}/opgrc/api/v2/contents/{resource_id}"
+        url = f"{self.base_url}/contents/{resource_id}"
         logger.info(f"OpenPages API Delete Content Request: {url}")
         
         # Use SSL verification setting from config
