@@ -381,7 +381,7 @@ Based on the default `object_types.json` configuration, the following tools are 
    - Start MCP server only once per session
    - Provide detailed error information for debugging when tools fail
    - Always provide the status update of the tool calls
-   - example of a task view link: http://{region}.services.cloud.techzone.ibm.com:{port}/openpages/app/jspview/react/grc/task-view/{resource_ID}
+   - example of a task view link: http://{OPENPAGES_BASE_URL}/openpages/app/jspview/react/grc/task-view/{resource_ID}
    ```
 
 6. Deploy the Agent.
@@ -404,6 +404,9 @@ Issue Status - Open
 Issue Type - Design Effectiveness
 ```
 
+![image](docs/agent1.jpg)
+
+
 ##### 2. Update Issue (update_issue tool)
 ```
 Update the issue with Resource ID - 14008 and name - Issue for business Entity ABC Ltd, with the following updated properties:
@@ -411,6 +414,8 @@ Description - Mitigating financial issues
 Priority - High
 Issue Type - Control Activity Missing
 ```
+
+![image](docs/agent2.jpg)
 
 ##### 3. Query Issue (query_issues tool)
 ```
@@ -424,7 +429,11 @@ Issue Status
 Issue Type
 ```
 
+You can view the issue in OpenPages as well.
+![image](docs/op1.jpg)
+
 ##### 4. Delete Issue (delete_issue tool)
+Replace the resource id of the issue with the one you want to delete.
 ```
 Delete the issue with id 14008
 ```
